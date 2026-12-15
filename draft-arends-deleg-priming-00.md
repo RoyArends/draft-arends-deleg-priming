@@ -110,11 +110,6 @@ dual-stack root servers. The addresses are reserved for documentation.
                         server-ipv6=2001:db8:2::1 )
 ~~~
 
-A zone publisher can derive these records from the same source
-used to generate conventional root hints. The correspondence is
-between addresses. There is no requirement to reconstruct an NS
-target name from a DELEGPARAM record.
-
 A specification defining additional parameters for an encrypted
 transport can use this mechanism to make those parameters available
 at priming time. Such a specification needs to define how the
@@ -156,12 +151,9 @@ The following rules apply both to the hints and to the priming RRset.
    retaining the applicable parameters from that record. Omit
    candidates that cannot be used under local transport policy.
 
-A resolver MUST NOT combine parameters from different records merely
-because the records contain the same address.
-
 In ordinary DELEG processing, the check for references at or below
 the delegated name uses the original DELEG owner name, including
-when processing an included DELEGPARAM record. Here there is no
+when processing an included DELEGPARAM record. This specification requires no
 originating DELEG record. The restriction in step 2 ensures that
 priming has no dependency on the very service being initialized.
 It does not change the checks applied when processing a referral.
