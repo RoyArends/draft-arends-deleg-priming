@@ -35,6 +35,12 @@ initials = "D."
 surname = "Wessels"
 fullname = "Duane Wessels"
 organization = "Verisign"
+
+[[author]]
+initials = "D."
+surname = "Blacka"
+fullname = "David Blacka"
+organization = "Verisign"
 %%%
 
 .# Abstract
