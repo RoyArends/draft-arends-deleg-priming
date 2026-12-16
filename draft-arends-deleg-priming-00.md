@@ -54,7 +54,8 @@ RRset cannot occur at the apex of the zone it delegates.
 
 [@!I-D.ietf-deleg] also defines the DELEGPARAM record. It has the
 same format as a DELEG record and does not create a delegation.
-The root zone can therefore publish a DELEGPARAM RRset at its apex.
+The root zone can therefore publish a DELEGPARAM RRset at its apex
+to be used for priming.
 
 This document defines a use of DELEGPARAM in which the resolver
 already knows the owner name of the RRset it needs. No DELEG record
@@ -62,10 +63,11 @@ refers the resolver to that name. The resolver asks for the RRset
 directly, validates it, and uses it to construct its list of servers
 for the root zone.
 
-One consequence is that the addresses themselves occur in the signed
-Answer section RRset. With NS priming, a signature covering the NS
-RRset authenticates the server names. It does not cover the addresses
-returned in the Additional section.
+An important benefit of DELEGPARAM priming is that root server IP addresses can be validated with DNSSEC.
+In fact, all data provided in a DELEGPARAM RRset can be validated.
+This includes possible future use of encrypted trasnport signaling for root name servers.
+With NS priming, however, root server IP addresses in the priming response cannot be validated
+because those addresses are considered non-authoritative in the current root server naming scheme.
 
 This procedure supplements [@!RFC9609]. It does not change the
 processing of referrals, the contents required of the apex NS RRset,
@@ -89,10 +91,10 @@ the IN DELEGPARAM RRset obtained from the root zone at that name.
 
 # Publication in the Root Zone
 
-To support this procedure, the root zone operator publishes and
-signs the priming RRset. The RRset MUST contain server addresses
-that can be used without first resolving a domain name. The operator
-SHOULD publish all IPv4 and IPv6 addresses intended for general use
+To support this procedure, the root zone publishes and
+signs the DELEGPARAM priming RRset. The RRset MUST contain server addresses
+that can be used without first resolving a domain name. The root zone
+DELEGPARAM RRset SHOULD publish all server IPv4 and IPv6 addresses intended for general use
 by iterative resolvers.
 
 Each record intended for priming MUST contain server-ipv4,
@@ -123,8 +125,8 @@ parameters.
 
 A resolver implementing this procedure MUST have DELEGPARAM hints
 and a trust anchor for the root zone. These are separate configuration
-items. The hints tell the resolver where to send a query. The trust
-anchor enables the resolver to authenticate the answer.
+items. The hints tell the resolver where to send a priming query. The trust
+anchor enables the resolver to authenticate the response.
 
 The hints SHOULD include addresses for multiple independently operated
 root servers and SHOULD cover both address families. They MAY include
@@ -168,10 +170,11 @@ candidates to distribute the initial queries.
 The resolver sends a standard DNS query [@!RFC1035] with QNAME ".",
 QCLASS IN, QTYPE DELEGPARAM, and RD clear. It MUST include an EDNS
 OPT record [@!RFC6891] with the DO bit set [@!RFC4035]. It need
-not signal support for any delegation type to obtain this answer.
+not signal support for any delegation type ([@?I-D.ietf-dnsop-delext] Section 5.1) to obtain this answer.
 
 The resolver MAY use an encrypted transport specified in the hints
-if it can establish that transport without first performing DNS
+if it can securely establish that transport without first performing DNS
+additional
 resolution. A transport authentication requirement imposed by local
 policy applies to this exchange as well as to subsequent queries.
 
