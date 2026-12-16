@@ -5,9 +5,8 @@
 <front>
 <title abbrev="DELEGPARAM Priming">Root Zone Priming with DELEGPARAM</title><seriesInfo value="draft-arends-delegparam-priming-00" stream="IETF" status="standard" name="Internet-Draft"></seriesInfo>
 <author initials="R." surname="Arends" fullname="Roy Arends"><organization>ICANN</organization><address><postal><street></street>
-<country>Guernsey</country>
-</postal><email>roy.arends@icann.org</email>
-</address></author><author initials="D." surname="Wessels" fullname="Duane Wessels"><organization>Verisign</organization><address><postal><street></street>
+</postal></address></author><author initials="D." surname="Wessels" fullname="Duane Wessels"><organization>Verisign</organization><address><postal><street></street>
+</postal></address></author><author initials="D." surname="Blacka" fullname="David Blacka"><organization>Verisign</organization><address><postal><street></street>
 </postal></address></author><date/>
 <area>Operations and Management</area>
 <workgroup>Deleg</workgroup>
@@ -29,16 +28,18 @@ zone in which to publish a DELEG RRset for the root, and a DELEG
 RRset cannot occur at the apex of the zone it delegates.</t>
 <t><xref target="I-D.ietf-deleg"></xref> also defines the DELEGPARAM record. It has the
 same format as a DELEG record and does not create a delegation.
-The root zone can therefore publish a DELEGPARAM RRset at its apex.</t>
+The root zone can therefore publish a DELEGPARAM RRset at its apex
+to be used for priming.</t>
 <t>This document defines a use of DELEGPARAM in which the resolver
 already knows the owner name of the RRset it needs. No DELEG record
 refers the resolver to that name. The resolver asks for the RRset
 directly, validates it, and uses it to construct its list of servers
 for the root zone.</t>
-<t>One consequence is that the addresses themselves occur in the signed
-Answer section RRset. With NS priming, a signature covering the NS
-RRset authenticates the server names. It does not cover the addresses
-returned in the Additional section.</t>
+<t>An important benefit of DELEGPARAM priming is that root server IP addresses can be validated with DNSSEC.
+In fact, all data provided in a DELEGPARAM RRset can be validated.
+This includes possible future use of encrypted transport signalling for root name servers.
+With NS priming, however, root server IP addresses in the priming response cannot be validated
+because those addresses are considered non-authoritative in the current root server naming scheme.</t>
 <t>This procedure supplements <xref target="RFC9609"></xref>. It does not change the
 processing of referrals, the contents required of the apex NS RRset,
 or the operation of resolvers that use NS priming exclusively.</t>
@@ -59,10 +60,9 @@ the IN DELEGPARAM RRset obtained from the root zone at that name.</t>
 </section>
 
 <section anchor="publication-in-the-root-zone"><name>Publication in the Root Zone</name>
-<t>To support this procedure, the root zone operator publishes and
-signs the priming RRset. The RRset MUST contain server addresses
-that can be used without first resolving a domain name. The operator
-SHOULD publish all IPv4 and IPv6 addresses intended for general use
+<t>To support this procedure, the DELEGPARAM priming RRset is signed and published in the root zone. The RRset MUST contain server addresses
+that can be used without first resolving a domain name. The root zone
+DELEGPARAM RRset SHOULD contain all server IPv4 and IPv6 addresses intended for general use
 by iterative resolvers.</t>
 <t>Each record intended for priming MUST contain server-ipv4,
 server-ipv6, or both, as specified in <xref target="I-D.ietf-deleg"></xref>. Addresses
@@ -89,8 +89,8 @@ parameters.</t>
 <section anchor="initial-configuration"><name>Initial Configuration</name>
 <t>A resolver implementing this procedure MUST have DELEGPARAM hints
 and a trust anchor for the root zone. These are separate configuration
-items. The hints tell the resolver where to send a query. The trust
-anchor enables the resolver to authenticate the answer.</t>
+items. The hints tell the resolver where to send a priming query. The trust
+anchor enables the resolver to authenticate the response.</t>
 <t>The hints SHOULD include addresses for multiple independently operated
 root servers and SHOULD cover both address families. They MAY include
 transport parameters usable for the first query. At installation time
@@ -132,9 +132,9 @@ candidates to distribute the initial queries.</t>
 <t>The resolver sends a standard DNS query <xref target="RFC1035"></xref> with QNAME &quot;.&quot;,
 QCLASS IN, QTYPE DELEGPARAM, and RD clear. It MUST include an EDNS
 OPT record <xref target="RFC6891"></xref> with the DO bit set <xref target="RFC4035"></xref>. It need
-not signal support for any delegation type to obtain this answer.</t>
+not signal support for any delegation type (<xref target="I-D.ietf-dnsop-delext"></xref> Section 5.1) to obtain this answer.</t>
 <t>The resolver MAY use an encrypted transport specified in the hints
-if it can establish that transport without first performing DNS
+if it can securely establish that transport without first performing additional DNS
 resolution. A transport authentication requirement imposed by local
 policy applies to this exchange as well as to subsequent queries.</t>
 <t>On receiving a truncated UDP response, the resolver MUST retry over
@@ -247,6 +247,7 @@ that connection. DNSSEC validation alone provides no confidentiality.</t>
 </middle>
 
 <back>
+<references><name>References</name>
 <references><name>Normative References</name>
 <xi:include href="https://bib.ietf.org/public/rfc/bibxml3/reference.I-D.ietf-deleg.xml"/>
 <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.1034.xml"/>
@@ -260,6 +261,10 @@ that connection. DNSSEC validation alone provides no confidentiality.</t>
 <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.8806.xml"/>
 <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.9609.xml"/>
 
+</references>
+<references><name>Informative References</name>
+<xi:include href="https://bib.ietf.org/public/rfc/bibxml3/reference.I-D.ietf-dnsop-delext.xml"/>
+</references>
 </references>
 
 </back>

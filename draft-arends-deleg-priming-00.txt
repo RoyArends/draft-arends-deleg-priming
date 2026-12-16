@@ -5,8 +5,9 @@
 Deleg                                                          R. Arends
 Internet-Draft                                                     ICANN
 Intended status: Standards Track                              D. Wessels
-Expires: 18 June 2027                                           Verisign
-                                                        15 December 2026
+Expires: 19 June 2027                                          D. Blacka
+                                                                Verisign
+                                                        16 December 2026
 
 
                    Root Zone Priming with DELEGPARAM
@@ -36,7 +37,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 18 June 2027.
+   This Internet-Draft will expire on 19 June 2027.
 
 Copyright Notice
 
@@ -52,8 +53,7 @@ Copyright Notice
 
 
 
-
-Arends & Wessels          Expires 18 June 2027                  [Page 1]
+Arends, et al.            Expires 19 June 2027                  [Page 1]
 
 Internet-Draft             DELEGPARAM Priming              December 2026
 
@@ -81,8 +81,10 @@ Table of Contents
      4.6.  Failure and Coexistence with NS Priming . . . . . . . . .   6
    5.  Deployment Considerations . . . . . . . . . . . . . . . . . .   7
    6.  Security Considerations . . . . . . . . . . . . . . . . . . .   7
-   7.  IANA Considerations . . . . . . . . . . . . . . . . . . . . .   7
-   8.  Normative References  . . . . . . . . . . . . . . . . . . . .   8
+   7.  IANA Considerations . . . . . . . . . . . . . . . . . . . . .   8
+   8.  References  . . . . . . . . . . . . . . . . . . . . . . . . .   8
+     8.1.  Normative References  . . . . . . . . . . . . . . . . . .   8
+     8.2.  Informative References  . . . . . . . . . . . . . . . . .   9
    Authors' Addresses  . . . . . . . . . . . . . . . . . . . . . . .   9
 
 1.  Introduction
@@ -102,14 +104,12 @@ Table of Contents
 
    [I-D.ietf-deleg] also defines the DELEGPARAM record.  It has the same
    format as a DELEG record and does not create a delegation.  The root
-   zone can therefore publish a DELEGPARAM RRset at its apex.
+   zone can therefore publish a DELEGPARAM RRset at its apex to be used
+   for priming.
 
 
 
-
-
-
-Arends & Wessels          Expires 18 June 2027                  [Page 2]
+Arends, et al.            Expires 19 June 2027                  [Page 2]
 
 Internet-Draft             DELEGPARAM Priming              December 2026
 
@@ -120,10 +120,13 @@ Internet-Draft             DELEGPARAM Priming              December 2026
    directly, validates it, and uses it to construct its list of servers
    for the root zone.
 
-   One consequence is that the addresses themselves occur in the signed
-   Answer section RRset.  With NS priming, a signature covering the NS
-   RRset authenticates the server names.  It does not cover the
-   addresses returned in the Additional section.
+   An important benefit of DELEGPARAM priming is that root server IP
+   addresses can be validated with DNSSEC.  In fact, all data provided
+   in a DELEGPARAM RRset can be validated.  This includes possible
+   future use of encrypted transport signalling for root name servers.
+   With NS priming, however, root server IP addresses in the priming
+   response cannot be validated because those addresses are considered
+   non-authoritative in the current root server naming scheme.
 
    This procedure supplements [RFC9609].  It does not change the
    processing of referrals, the contents required of the apex NS RRset,
@@ -147,28 +150,28 @@ Internet-Draft             DELEGPARAM Priming              December 2026
 
 3.  Publication in the Root Zone
 
-   To support this procedure, the root zone operator publishes and signs
-   the priming RRset.  The RRset MUST contain server addresses that can
-   be used without first resolving a domain name.  The operator SHOULD
-   publish all IPv4 and IPv6 addresses intended for general use by
-   iterative resolvers.
+   To support this procedure, the DELEGPARAM priming RRset is signed and
+   published in the root zone.  The RRset MUST contain server addresses
+   that can be used without first resolving a domain name.  The root
+   zone DELEGPARAM RRset SHOULD contain all server IPv4 and IPv6
+   addresses intended for general use by iterative resolvers.
 
    Each record intended for priming MUST contain server-ipv4, server-
    ipv6, or both, as specified in [I-D.ietf-deleg].  Addresses SHOULD be
    grouped in one record only when all other parameters in that record
    apply to every address in the group.
 
-   For example, the following fragment describes two fictitious dual-
-   stack root servers.  The addresses are reserved for documentation.
 
 
 
 
-
-Arends & Wessels          Expires 18 June 2027                  [Page 3]
+Arends, et al.            Expires 19 June 2027                  [Page 3]
 
 Internet-Draft             DELEGPARAM Priming              December 2026
 
+
+   For example, the following fragment describes two fictitious dual-
+   stack root servers.  The addresses are reserved for documentation.
 
    . 86400 IN DELEGPARAM ( server-ipv4=192.0.2.1
                            server-ipv6=2001:db8:1::1 )
@@ -188,8 +191,8 @@ Internet-Draft             DELEGPARAM Priming              December 2026
 
    A resolver implementing this procedure MUST have DELEGPARAM hints and
    a trust anchor for the root zone.  These are separate configuration
-   items.  The hints tell the resolver where to send a query.  The trust
-   anchor enables the resolver to authenticate the answer.
+   items.  The hints tell the resolver where to send a priming query.
+   The trust anchor enables the resolver to authenticate the response.
 
    The hints SHOULD include addresses for multiple independently
    operated root servers and SHOULD cover both address families.  They
@@ -212,19 +215,21 @@ Internet-Draft             DELEGPARAM Priming              December 2026
    2.  Ignore records containing server-name or include-delegparam.  The
        resolver MUST NOT initiate subsidiary name resolution to obtain
        addresses for this procedure.
+
+
+
+
+
+
+Arends, et al.            Expires 19 June 2027                  [Page 4]
+
+Internet-Draft             DELEGPARAM Priming              December 2026
+
+
    3.  For each supported address family, add the addresses from the
        corresponding server information key to the candidate list,
        retaining the applicable parameters from that record.  Omit
        candidates that cannot be used under local transport policy.
-
-
-
-
-
-Arends & Wessels          Expires 18 June 2027                  [Page 4]
-
-Internet-Draft             DELEGPARAM Priming              December 2026
-
 
    In ordinary DELEG processing, the check for references at or below
    the delegated name uses the original DELEG owner name, including when
@@ -244,12 +249,14 @@ Internet-Draft             DELEGPARAM Priming              December 2026
    The resolver sends a standard DNS query [RFC1035] with QNAME ".",
    QCLASS IN, QTYPE DELEGPARAM, and RD clear.  It MUST include an EDNS
    OPT record [RFC6891] with the DO bit set [RFC4035].  It need not
-   signal support for any delegation type to obtain this answer.
+   signal support for any delegation type ([I-D.ietf-dnsop-delext]
+   Section 5.1) to obtain this answer.
 
    The resolver MAY use an encrypted transport specified in the hints if
-   it can establish that transport without first performing DNS
-   resolution.  A transport authentication requirement imposed by local
-   policy applies to this exchange as well as to subsequent queries.
+   it can securely establish that transport without first performing
+   additional DNS resolution.  A transport authentication requirement
+   imposed by local policy applies to this exchange as well as to
+   subsequent queries.
 
    On receiving a truncated UDP response, the resolver MUST retry over
    TCP [RFC7766] or another permitted transport capable of delivering
@@ -263,6 +270,18 @@ Internet-Draft             DELEGPARAM Priming              December 2026
    with RCODE NOERROR containing the requested RRset at "." in the
    Answer section.
 
+
+
+
+
+
+
+
+Arends, et al.            Expires 19 June 2027                  [Page 5]
+
+Internet-Draft             DELEGPARAM Priming              December 2026
+
+
    The resolver MUST validate the priming RRset using the root trust
    anchor in accordance with [RFC4035].  If it needs the root DNSKEY
    RRset to do so, it can query a server from the initial list for ".
@@ -274,13 +293,6 @@ Internet-Draft             DELEGPARAM Priming              December 2026
    this procedure.  The resolver constructs a new list from that RRset
    as described in Section 4.2.  Priming succeeds when this list
    contains at least one usable candidate.
-
-
-
-Arends & Wessels          Expires 18 June 2027                  [Page 5]
-
-Internet-Draft             DELEGPARAM Priming              December 2026
-
 
    The resolver caches the validated RRset and replaces the provisional
    list with the new list.  An address absent from the new list MUST NOT
@@ -315,6 +327,17 @@ Internet-Draft             DELEGPARAM Priming              December 2026
    resolver SHOULD respect the negative cache lifetime before trying
    again.
 
+
+
+
+
+
+
+Arends, et al.            Expires 19 June 2027                  [Page 6]
+
+Internet-Draft             DELEGPARAM Priming              December 2026
+
+
    A resolver configured to permit NS priming MAY use [RFC9609] after
    authenticated denial, exhaustion of candidates, or receipt of a
    validated RRset with no usable records.  This is a separate priming
@@ -325,18 +348,6 @@ Internet-Draft             DELEGPARAM Priming              December 2026
    MUST NOT fall back to NS priming.  If it has no usable authenticated
    list, it MUST fail resolution that depends on that list.  Queries
    answerable from other valid cache entries are unaffected.
-
-
-
-
-
-
-
-
-Arends & Wessels          Expires 18 June 2027                  [Page 6]
-
-Internet-Draft             DELEGPARAM Priming              December 2026
-
 
 5.  Deployment Considerations
 
@@ -371,6 +382,18 @@ Internet-Draft             DELEGPARAM Priming              December 2026
    distributed over authenticated channels.  Trust anchor maintenance,
    including automated updates under [RFC5011], is a separate operation.
 
+
+
+
+
+
+
+
+Arends, et al.            Expires 19 June 2027                  [Page 7]
+
+Internet-Draft             DELEGPARAM Priming              December 2026
+
+
    An attacker can suppress DELEGPARAM responses to induce fallback
    where local policy permits it.  Operators who wish to permit fallback
    only during initial deployment can restrict it to authenticated
@@ -386,15 +409,9 @@ Internet-Draft             DELEGPARAM Priming              December 2026
 
    This document requests no action from IANA.
 
+8.  References
 
-
-
-Arends & Wessels          Expires 18 June 2027                  [Page 7]
-
-Internet-Draft             DELEGPARAM Priming              December 2026
-
-
-8.  Normative References
+8.1.  Normative References
 
    [I-D.ietf-deleg]
               Špaček, P., Weber, R., and Lawrence, "Extensible
@@ -425,6 +442,14 @@ Internet-Draft             DELEGPARAM Priming              December 2026
               Trust Anchors", STD 74, RFC 5011, DOI 10.17487/RFC5011,
               September 2007, <https://www.rfc-editor.org/info/rfc5011>.
 
+
+
+
+Arends, et al.            Expires 19 June 2027                  [Page 8]
+
+Internet-Draft             DELEGPARAM Priming              December 2026
+
+
    [RFC6891]  Damas, J., Graff, M., and P. Vixie, "Extension Mechanisms
               for DNS (EDNS(0))", STD 75, RFC 6891,
               DOI 10.17487/RFC6891, April 2013,
@@ -443,27 +468,31 @@ Internet-Draft             DELEGPARAM Priming              December 2026
               a Resolver", RFC 8806, DOI 10.17487/RFC8806, June 2020,
               <https://www.rfc-editor.org/info/rfc8806>.
 
-
-
-Arends & Wessels          Expires 18 June 2027                  [Page 8]
-
-Internet-Draft             DELEGPARAM Priming              December 2026
-
-
    [RFC9609]  Koch, P., Larson, M., and P. Hoffman, "Initializing a DNS
               Resolver with Priming Queries", BCP 209, RFC 9609,
               DOI 10.17487/RFC9609, February 2025,
               <https://www.rfc-editor.org/info/rfc9609>.
 
+8.2.  Informative References
+
+   [I-D.ietf-dnsop-delext]
+              Arends, R., van Dijk, P., and P. Špaček, "DNS Protocol
+              Modifications for Delegation Extensions", Work in
+              Progress, Internet-Draft, draft-ietf-dnsop-delext-14, 4
+              December 2026, <https://datatracker.ietf.org/doc/html/
+              draft-ietf-dnsop-delext-14>.
+
 Authors' Addresses
 
    Roy Arends
    ICANN
-   Guernsey
-   Email: roy.arends@icann.org
 
 
    Duane Wessels
+   Verisign
+
+
+   David Blacka
    Verisign
 
 
@@ -472,33 +501,4 @@ Authors' Addresses
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-Arends & Wessels          Expires 18 June 2027                  [Page 9]
+Arends, et al.            Expires 19 June 2027                  [Page 9]

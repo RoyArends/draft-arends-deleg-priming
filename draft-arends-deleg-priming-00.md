@@ -24,12 +24,6 @@ surname = "Arends"
 fullname = "Roy Arends"
 organization = "ICANN"
 
-[author.address]
-email = "roy.arends@icann.org"
-
-[author.address.postal]
-country = "Guernsey"
-
 [[author]]
 initials = "D."
 surname = "Wessels"
@@ -71,7 +65,7 @@ for the root zone.
 
 An important benefit of DELEGPARAM priming is that root server IP addresses can be validated with DNSSEC.
 In fact, all data provided in a DELEGPARAM RRset can be validated.
-This includes possible future use of encrypted trasnport signaling for root name servers.
+This includes possible future use of encrypted transport signalling for root name servers.
 With NS priming, however, root server IP addresses in the priming response cannot be validated
 because those addresses are considered non-authoritative in the current root server naming scheme.
 
@@ -97,10 +91,9 @@ the IN DELEGPARAM RRset obtained from the root zone at that name.
 
 # Publication in the Root Zone
 
-To support this procedure, the root zone publishes and
-signs the DELEGPARAM priming RRset. The RRset MUST contain server addresses
+To support this procedure, the DELEGPARAM priming RRset is signed and published in the root zone. The RRset MUST contain server addresses
 that can be used without first resolving a domain name. The root zone
-DELEGPARAM RRset SHOULD publish all server IPv4 and IPv6 addresses intended for general use
+DELEGPARAM RRset SHOULD contain all server IPv4 and IPv6 addresses intended for general use
 by iterative resolvers.
 
 Each record intended for priming MUST contain server-ipv4,
@@ -179,8 +172,7 @@ OPT record [@!RFC6891] with the DO bit set [@!RFC4035]. It need
 not signal support for any delegation type ([@?I-D.ietf-dnsop-delext] Section 5.1) to obtain this answer.
 
 The resolver MAY use an encrypted transport specified in the hints
-if it can securely establish that transport without first performing DNS
-additional
+if it can securely establish that transport without first performing additional DNS
 resolution. A transport authentication requirement imposed by local
 policy applies to this exchange as well as to subsequent queries.
 
