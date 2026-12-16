@@ -51,9 +51,6 @@ or the operation of resolvers that use NS priming exclusively.</t>
 and &quot;OPTIONAL&quot; in this document are to be interpreted as described in
 BCP 14 <xref target="RFC2119"></xref> <xref target="RFC8174"></xref> when, and only when, they appear in all
 capitals, as shown here.</t>
-<t>SLIST is the list of candidate servers used by the resolver algorithm
-in <xref target="RFC1034"></xref>. This document refers to the SLIST for the root zone
-as the root server list.</t>
 <t>DELEGPARAM hints are a locally configured set of DELEGPARAM records
 with owner name &quot;.&quot; and class IN. The term &quot;priming RRset&quot; refers to
 the IN DELEGPARAM RRset obtained from the root zone at that name.</t>
@@ -97,8 +94,7 @@ transport parameters usable for the first query. At installation time
 the hints can be a copy of the published priming RRset.</t>
 <t>The resolver MUST keep the hints separate from cached DNS data.
 In particular, it MUST NOT answer a client's DELEGPARAM query from
-the hints. A TTL in a hints file does not determine the lifetime of
-the local configuration.</t>
+the hints. A TTL in a hints file has no meaning.</t>
 </section>
 
 <section anchor="selection"><name>Selecting Candidate Servers</name>
@@ -250,7 +246,6 @@ that connection. DNSSEC validation alone provides no confidentiality.</t>
 <references><name>References</name>
 <references><name>Normative References</name>
 <xi:include href="https://bib.ietf.org/public/rfc/bibxml3/reference.I-D.ietf-deleg.xml"/>
-<xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.1034.xml"/>
 <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.1035.xml"/>
 <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.2119.xml"/>
 <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.4035.xml"/>

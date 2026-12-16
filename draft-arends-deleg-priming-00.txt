@@ -81,7 +81,7 @@ Table of Contents
      4.6.  Failure and Coexistence with NS Priming . . . . . . . . .   6
    5.  Deployment Considerations . . . . . . . . . . . . . . . . . .   7
    6.  Security Considerations . . . . . . . . . . . . . . . . . . .   7
-   7.  IANA Considerations . . . . . . . . . . . . . . . . . . . . .   8
+   7.  IANA Considerations . . . . . . . . . . . . . . . . . . . . .   7
    8.  References  . . . . . . . . . . . . . . . . . . . . . . . . .   8
      8.1.  Normative References  . . . . . . . . . . . . . . . . . .   8
      8.2.  Informative References  . . . . . . . . . . . . . . . . .   9
@@ -140,10 +140,6 @@ Internet-Draft             DELEGPARAM Priming              December 2026
    14 [RFC2119] [RFC8174] when, and only when, they appear in all
    capitals, as shown here.
 
-   SLIST is the list of candidate servers used by the resolver algorithm
-   in [RFC1034].  This document refers to the SLIST for the root zone as
-   the root server list.
-
    DELEGPARAM hints are a locally configured set of DELEGPARAM records
    with owner name "." and class IN.  The term "priming RRset" refers to
    the IN DELEGPARAM RRset obtained from the root zone at that name.
@@ -161,6 +157,10 @@ Internet-Draft             DELEGPARAM Priming              December 2026
    grouped in one record only when all other parameters in that record
    apply to every address in the group.
 
+   For example, the following fragment describes two fictitious dual-
+   stack root servers.  The addresses are reserved for documentation.
+
+
 
 
 
@@ -169,9 +169,6 @@ Arends, et al.            Expires 19 June 2027                  [Page 3]
 
 Internet-Draft             DELEGPARAM Priming              December 2026
 
-
-   For example, the following fragment describes two fictitious dual-
-   stack root servers.  The addresses are reserved for documentation.
 
    . 86400 IN DELEGPARAM ( server-ipv4=192.0.2.1
                            server-ipv6=2001:db8:1::1 )
@@ -202,8 +199,7 @@ Internet-Draft             DELEGPARAM Priming              December 2026
 
    The resolver MUST keep the hints separate from cached DNS data.  In
    particular, it MUST NOT answer a client's DELEGPARAM query from the
-   hints.  A TTL in a hints file does not determine the lifetime of the
-   local configuration.
+   hints.  A TTL in a hints file has no meaning.
 
 4.2.  Selecting Candidate Servers
 
@@ -215,6 +211,10 @@ Internet-Draft             DELEGPARAM Priming              December 2026
    2.  Ignore records containing server-name or include-delegparam.  The
        resolver MUST NOT initiate subsidiary name resolution to obtain
        addresses for this procedure.
+   3.  For each supported address family, add the addresses from the
+       corresponding server information key to the candidate list,
+       retaining the applicable parameters from that record.  Omit
+       candidates that cannot be used under local transport policy.
 
 
 
@@ -225,11 +225,6 @@ Arends, et al.            Expires 19 June 2027                  [Page 4]
 
 Internet-Draft             DELEGPARAM Priming              December 2026
 
-
-   3.  For each supported address family, add the addresses from the
-       corresponding server information key to the candidate list,
-       retaining the applicable parameters from that record.  Omit
-       candidates that cannot be used under local transport policy.
 
    In ordinary DELEG processing, the check for references at or below
    the delegated name uses the original DELEG owner name, including when
@@ -270,7 +265,12 @@ Internet-Draft             DELEGPARAM Priming              December 2026
    with RCODE NOERROR containing the requested RRset at "." in the
    Answer section.
 
-
+   The resolver MUST validate the priming RRset using the root trust
+   anchor in accordance with [RFC4035].  If it needs the root DNSKEY
+   RRset to do so, it can query a server from the initial list for ".
+   IN DNSKEY" with DO set.  Implementations MUST allow this DNSKEY query
+   to proceed while priming is pending.  Otherwise the two operations
+   could wait indefinitely for each other.
 
 
 
@@ -281,13 +281,6 @@ Arends, et al.            Expires 19 June 2027                  [Page 5]
 
 Internet-Draft             DELEGPARAM Priming              December 2026
 
-
-   The resolver MUST validate the priming RRset using the root trust
-   anchor in accordance with [RFC4035].  If it needs the root DNSKEY
-   RRset to do so, it can query a server from the initial list for ".
-   IN DNSKEY" with DO set.  Implementations MUST allow this DNSKEY query
-   to proceed while priming is pending.  Otherwise the two operations
-   could wait indefinitely for each other.
 
    Only an RRset with validation status Secure is eligible for use by
    this procedure.  The resolver constructs a new list from that RRset
@@ -327,17 +320,6 @@ Internet-Draft             DELEGPARAM Priming              December 2026
    resolver SHOULD respect the negative cache lifetime before trying
    again.
 
-
-
-
-
-
-
-Arends, et al.            Expires 19 June 2027                  [Page 6]
-
-Internet-Draft             DELEGPARAM Priming              December 2026
-
-
    A resolver configured to permit NS priming MAY use [RFC9609] after
    authenticated denial, exhaustion of candidates, or receipt of a
    validated RRset with no usable records.  This is a separate priming
@@ -348,6 +330,13 @@ Internet-Draft             DELEGPARAM Priming              December 2026
    MUST NOT fall back to NS priming.  If it has no usable authenticated
    list, it MUST fail resolution that depends on that list.  Queries
    answerable from other valid cache entries are unaffected.
+
+
+
+Arends, et al.            Expires 19 June 2027                  [Page 6]
+
+Internet-Draft             DELEGPARAM Priming              December 2026
+
 
 5.  Deployment Considerations
 
@@ -382,18 +371,6 @@ Internet-Draft             DELEGPARAM Priming              December 2026
    distributed over authenticated channels.  Trust anchor maintenance,
    including automated updates under [RFC5011], is a separate operation.
 
-
-
-
-
-
-
-
-Arends, et al.            Expires 19 June 2027                  [Page 7]
-
-Internet-Draft             DELEGPARAM Priming              December 2026
-
-
    An attacker can suppress DELEGPARAM responses to induce fallback
    where local policy permits it.  Operators who wish to permit fallback
    only during initial deployment can restrict it to authenticated
@@ -409,6 +386,14 @@ Internet-Draft             DELEGPARAM Priming              December 2026
 
    This document requests no action from IANA.
 
+
+
+
+Arends, et al.            Expires 19 June 2027                  [Page 7]
+
+Internet-Draft             DELEGPARAM Priming              December 2026
+
+
 8.  References
 
 8.1.  Normative References
@@ -419,10 +404,6 @@ Internet-Draft             DELEGPARAM Priming              December 2026
               draft-ietf-deleg-13, 28 October 2026,
               <https://datatracker.ietf.org/doc/html/draft-ietf-deleg-
               13>.
-
-   [RFC1034]  Mockapetris, P., "Domain names - concepts and facilities",
-              STD 13, RFC 1034, DOI 10.17487/RFC1034, November 1987,
-              <https://www.rfc-editor.org/info/rfc1034>.
 
    [RFC1035]  Mockapetris, P., "Domain names - implementation and
               specification", STD 13, RFC 1035, DOI 10.17487/RFC1035,
@@ -442,14 +423,6 @@ Internet-Draft             DELEGPARAM Priming              December 2026
               Trust Anchors", STD 74, RFC 5011, DOI 10.17487/RFC5011,
               September 2007, <https://www.rfc-editor.org/info/rfc5011>.
 
-
-
-
-Arends, et al.            Expires 19 June 2027                  [Page 8]
-
-Internet-Draft             DELEGPARAM Priming              December 2026
-
-
    [RFC6891]  Damas, J., Graff, M., and P. Vixie, "Extension Mechanisms
               for DNS (EDNS(0))", STD 75, RFC 6891,
               DOI 10.17487/RFC6891, April 2013,
@@ -467,6 +440,15 @@ Internet-Draft             DELEGPARAM Priming              December 2026
    [RFC8806]  Kumari, W. and P. Hoffman, "Running a Root Server Local to
               a Resolver", RFC 8806, DOI 10.17487/RFC8806, June 2020,
               <https://www.rfc-editor.org/info/rfc8806>.
+
+
+
+
+
+Arends, et al.            Expires 19 June 2027                  [Page 8]
+
+Internet-Draft             DELEGPARAM Priming              December 2026
+
 
    [RFC9609]  Koch, P., Larson, M., and P. Hoffman, "Initializing a DNS
               Resolver with Priming Queries", BCP 209, RFC 9609,
@@ -494,6 +476,24 @@ Authors' Addresses
 
    David Blacka
    Verisign
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

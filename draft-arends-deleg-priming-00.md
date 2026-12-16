@@ -81,10 +81,6 @@ and "OPTIONAL" in this document are to be interpreted as described in
 BCP 14 [@!RFC2119] [@!RFC8174] when, and only when, they appear in all
 capitals, as shown here.
 
-SLIST is the list of candidate servers used by the resolver algorithm
-in [@!RFC1034]. This document refers to the SLIST for the root zone
-as the root server list.
-
 DELEGPARAM hints are a locally configured set of DELEGPARAM records
 with owner name "." and class IN. The term "priming RRset" refers to
 the IN DELEGPARAM RRset obtained from the root zone at that name.
@@ -134,8 +130,7 @@ the hints can be a copy of the published priming RRset.
 
 The resolver MUST keep the hints separate from cached DNS data.
 In particular, it MUST NOT answer a client's DELEGPARAM query from
-the hints. A TTL in a hints file does not determine the lifetime of
-the local configuration.
+the hints. A TTL in a hints file has no meaning.
 
 ## Selecting Candidate Servers {#selection}
 
